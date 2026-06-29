@@ -68,5 +68,5 @@ Goal: align the current Laravel codebase with ECOMMERCE_APPLICATION_PROMPT.md an
 - [x] Run PHP syntax checks on changed PHP files.
 - [x] Run Laravel tests.
 - [x] Manually inspect route list for missing references.
-- [ ] Commit completed alignment work to git.
-- [ ] Push completed alignment work to remote.
+- [x] Commit completed alignment work to git.
+- [x] Push completed alignment work to remote.
