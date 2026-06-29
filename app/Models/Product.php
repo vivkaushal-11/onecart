@@ -17,8 +17,10 @@ class Product extends Model
         'slug',
         'description',
         'price',
+        'discount_price',
         'stock',
         'status',
+        'image',
         'images',
     ];
 
@@ -26,6 +28,7 @@ class Product extends Model
     {
         return [
             'price' => 'decimal:2',
+            'discount_price' => 'decimal:2',
             'images' => 'array',
         ];
     }

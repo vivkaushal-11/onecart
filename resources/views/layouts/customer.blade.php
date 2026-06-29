@@ -17,7 +17,8 @@
         <nav class="nav-links">
             <a href="{{ route('customer.products') }}">Products</a>
             <a href="{{ route('customer.categories') }}">Categories</a>
-            <a href="{{ route('customer.brands') }}">Brands</a>
+            <a href="{{ route('customer.about') }}">About</a>
+            <a href="{{ route('customer.contact') }}">Contact</a>
             <a href="{{ route('customer.dashboard') }}">Dashboard</a>
             <a href="{{ route('customer.login') }}">Login</a>
             <a class="cart-link" href="{{ route('customer.cart') }}">Cart</a>
@@ -37,8 +38,8 @@
             <a href="{{ route('customer.products') }}">Products</a>
             <a href="{{ route('customer.dashboard') }}">My Account</a>
             <a href="{{ route('customer.legal', 'privacy-policy') }}">Privacy</a>
-            <a href="{{ route('customer.legal', 'terms-of-services') }}">Terms</a>
-            <a href="{{ route('customer.legal', 'return-policy') }}">Returns</a>
+            <a href="{{ route('customer.legal', 'terms-and-conditions') }}">Terms</a>
+            <a href="{{ route('customer.faq') }}">FAQ</a>
         </div>
         <div class="social-icons" aria-label="Social media">
             <a href="#" aria-label="Facebook">f</a>

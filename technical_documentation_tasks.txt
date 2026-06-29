@@ -1,0 +1,72 @@
+# OneCart Ecommerce Alignment Tasks
+
+Goal: align the current Laravel codebase with ECOMMERCE_APPLICATION_PROMPT.md and remove visible features outside that scope.
+
+## Planning
+- [x] Save the full ecommerce generation prompt in ECOMMERCE_APPLICATION_PROMPT.md.
+- [x] Compare the prompt against current routes, controllers, migrations, models, and views.
+- [x] Identify missing required components and visible extra components.
+
+## Routes and Controllers
+- [x] Add customer product detail route.
+- [x] Add cart quantity update route.
+- [x] Add cart item remove route.
+- [x] Add customer address-management route.
+- [x] Add About, Contact, and FAQ routes.
+- [x] Remove visible customer brand route from navigation scope.
+- [x] Add admin pending-payment order route.
+- [x] Add admin order detail route.
+- [x] Remove visible admin brand, transaction, legal, user, and settings routes from navigation scope.
+- [x] Add order status update handling for admin.
+- [x] Add payment status update handling for admin.
+- [x] Add admin note persistence handling.
+
+## Database and Models
+- [x] Add migration for product discount price and image fields.
+- [x] Add migration for shipping address, billing address, payment method, and order notes.
+- [x] Add carts and cart_items tables.
+- [x] Add payments table.
+- [x] Add addresses table.
+- [x] Add admin_notes table.
+- [x] Add Address model.
+- [x] Add Payment model.
+- [x] Add AdminNote model.
+- [x] Update Order model relationships and fillable fields.
+- [x] Update Product model fillable fields.
+- [x] Update seed data for prompt-aligned legal pages and payment statuses.
+
+## Customer Experience
+- [x] Build product detail page.
+- [x] Add product detail links from product cards.
+- [x] Add filters and sort controls to product listing page.
+- [x] Add cart quantity controls.
+- [x] Add cart remove controls.
+- [x] Update checkout form with shipping address, billing address, and order notes.
+- [x] Change checkout action label from payment-first language to order-first language.
+- [x] Update thank-you page with full order and customer details.
+- [x] Build customer address-management page.
+- [x] Add address-management link to customer dashboard navigation.
+- [x] Add About, Contact, and FAQ basic pages.
+- [x] Update footer links to Privacy Policy and Terms and Conditions.
+
+## Admin Experience
+- [x] Replace generic admin route plan with ecommerce-specific admin sections.
+- [x] Update admin dashboard metrics to match prompt.
+- [x] Build admin orders table.
+- [x] Build admin pending-payments page.
+- [x] Build admin order detail page with customer, items, statuses, and notes.
+- [x] Remove visible generic export, AJAX, bulk-delete, users, transactions, settings, and brand management UI.
+- [x] Keep product, category, customer, and order management UI aligned with prompt features.
+
+## Cleanup
+- [x] Remove or hide visible extra customer transaction page from dashboard navigation if not needed.
+- [x] Ensure no visible route references point to removed admin/customer routes.
+- [x] Ensure order statuses use prompt names: pending_payment, payment_failed, paid, processing, shipped, delivered, cancelled, refunded.
+- [x] Ensure payment statuses use prompt names: pending, failed, paid, refunded.
+
+## Verification
+- [x] Run PHP syntax checks on changed PHP files.
+- [x] Run Laravel tests.
+- [x] Manually inspect route list for missing references.
+- [ ] Commit completed alignment work to git.
+- [ ] Push completed alignment work to remote.

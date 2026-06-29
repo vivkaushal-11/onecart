@@ -8,8 +8,6 @@
     </div>
     <div class="action-bar">
         <button class="button primary" data-open-panel>Add</button>
-        <button class="button secondary" data-ajax-action="bulk-delete" data-resource="{{ Str::lower($title) }}">Bulk Delete</button>
-        <button class="button secondary" data-ajax-action="export" data-resource="{{ Str::lower($title) }}">Export</button>
     </div>
 </div>
 
@@ -24,7 +22,6 @@
         <table>
             <thead>
                 <tr>
-                    <th><input type="checkbox" aria-label="Select all"></th>
                     <th>ID</th>
                     <th>Name</th>
                     <th>Status</th>
@@ -35,15 +32,13 @@
             <tbody>
                 @foreach ($records as $record)
                     <tr>
-                        <td><input type="checkbox" aria-label="Select {{ $record['name'] }}"></td>
                         <td>{{ $record['id'] }}</td>
                         <td>{{ $record['name'] }}</td>
                         <td><span class="status-pill">{{ $record['status'] }}</span></td>
                         <td>{{ $record['updated'] }}</td>
                         <td class="table-actions">
                             <button data-open-panel>Edit</button>
-                            <button data-ajax-action="trash-resource" data-resource="{{ $title }}">Trash</button>
-                            <button data-ajax-action="ban-resource" data-resource="{{ $title }}">Ban</button>
+                            <button data-ajax-action="status-resource" data-resource="{{ $title }}">Status</button>
                             <button data-ajax-action="delete-resource" data-resource="{{ $title }}">Delete</button>
                         </td>
                     </tr>
@@ -60,12 +55,10 @@
         <label>Status
             <select name="status">
                 <option>Active</option>
-                <option>Draft</option>
-                <option>Banned</option>
-                <option>Trash</option>
+                <option>Inactive</option>
             </select>
         </label>
-        <button class="button primary" type="submit">Save With Ajax</button>
+        <button class="button primary" type="submit">Save</button>
         <p class="ajax-message" role="status"></p>
     </form>
 </section>

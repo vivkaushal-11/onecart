@@ -30,6 +30,7 @@
                             <th>Price</th>
                             <th>Quantity</th>
                             <th>Total</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -37,8 +38,22 @@
                             <tr>
                                 <td>{{ $item['name'] }}</td>
                                 <td>{{ $item['price'] }}</td>
-                                <td>{{ $item['quantity'] }}</td>
+                                <td>
+                                    <form method="POST" action="{{ route('customer.cart.update', $item['id']) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="number" name="quantity" min="1" max="99" value="{{ $item['quantity'] }}" aria-label="Quantity for {{ $item['name'] }}">
+                                        <button class="button secondary" type="submit">Update</button>
+                                    </form>
+                                </td>
                                 <td>${{ number_format($item['line_total'], 0) }}</td>
+                                <td>
+                                    <form method="POST" action="{{ route('customer.cart.remove', $item['id']) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="button secondary" type="submit">Remove</button>
+                                    </form>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

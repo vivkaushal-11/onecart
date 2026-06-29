@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Customer;
 use App\Models\LegalPage;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Transaction;
 use Illuminate\Database\QueryException;
@@ -19,12 +20,12 @@ use Illuminate\View\View;
 class CustomerController extends Controller
 {
     private array $products = [
-        ['id' => 'shirt', 'name' => 'Everyday Cotton Shirt', 'price' => '$39', 'amount' => 39.00, 'old_price' => '$49', 'category' => 'Fashion', 'brand' => 'Northline'],
-        ['id' => 'travel-bag', 'name' => 'Compact Travel Bag', 'price' => '$72', 'amount' => 72.00, 'old_price' => '$89', 'category' => 'Travel', 'brand' => 'Packwell'],
-        ['id' => 'desk-lamp', 'name' => 'Wireless Desk Lamp', 'price' => '$58', 'amount' => 58.00, 'old_price' => '$74', 'category' => 'Home', 'brand' => 'Luma'],
-        ['id' => 'headphones', 'name' => 'Bluetooth Headphones', 'price' => '$64', 'amount' => 64.00, 'old_price' => '$79', 'category' => 'Electronics', 'brand' => 'Aster'],
-        ['id' => 'care-kit', 'name' => 'Daily Care Kit', 'price' => '$28', 'amount' => 28.00, 'old_price' => '$36', 'category' => 'Beauty', 'brand' => 'Urbanform'],
-        ['id' => 'notebook-bundle', 'name' => 'Notebook Bundle', 'price' => '$18', 'amount' => 18.00, 'old_price' => '$24', 'category' => 'Books', 'brand' => 'Paperly'],
+        ['id' => 'shirt', 'name' => 'Everyday Cotton Shirt', 'price' => '$39', 'amount' => 39.00, 'old_price' => '$49', 'category' => 'Fashion', 'brand' => 'Northline', 'description' => 'Soft cotton shirt for everyday wear.', 'stock' => 42],
+        ['id' => 'travel-bag', 'name' => 'Compact Travel Bag', 'price' => '$72', 'amount' => 72.00, 'old_price' => '$89', 'category' => 'Travel', 'brand' => 'Packwell', 'description' => 'Compact carry bag with organized storage.', 'stock' => 18],
+        ['id' => 'desk-lamp', 'name' => 'Wireless Desk Lamp', 'price' => '$58', 'amount' => 58.00, 'old_price' => '$74', 'category' => 'Home', 'brand' => 'Luma', 'description' => 'Rechargeable lamp for desks and bedside tables.', 'stock' => 25],
+        ['id' => 'headphones', 'name' => 'Bluetooth Headphones', 'price' => '$64', 'amount' => 64.00, 'old_price' => '$79', 'category' => 'Electronics', 'brand' => 'Aster', 'description' => 'Wireless headphones with clear audio.', 'stock' => 36],
+        ['id' => 'care-kit', 'name' => 'Daily Care Kit', 'price' => '$28', 'amount' => 28.00, 'old_price' => '$36', 'category' => 'Beauty', 'brand' => 'Urbanform', 'description' => 'Daily personal care bundle.', 'stock' => 50],
+        ['id' => 'notebook-bundle', 'name' => 'Notebook Bundle', 'price' => '$18', 'amount' => 18.00, 'old_price' => '$24', 'category' => 'Books', 'brand' => 'Paperly', 'description' => 'Notebook bundle for study and planning.', 'stock' => 80],
     ];
 
     private array $orders = [
@@ -54,12 +55,6 @@ class CustomerController extends Controller
         ],
     ];
 
-    private array $transactions = [
-        ['id' => 'TXN-10291', 'order_id' => 'OC-2026-0001', 'method' => 'Card', 'amount' => '$164', 'status' => 'Pending', 'date' => '29 Jun 2026, 02:40 PM'],
-        ['id' => 'TXN-10266', 'order_id' => 'OC-2026-0002', 'method' => 'UPI', 'amount' => '$72', 'status' => 'Paid', 'date' => '24 Jun 2026, 11:18 AM'],
-        ['id' => 'TXN-10190', 'order_id' => 'OC-2026-0003', 'method' => 'Cash on Delivery', 'amount' => '$97', 'status' => 'Paid', 'date' => '16 Jun 2026, 05:05 PM'],
-    ];
-
     public function home(): View
     {
         return view('customer.home', ['products' => $this->productList()]);
@@ -67,7 +62,28 @@ class CustomerController extends Controller
 
     public function products(): View
     {
-        return view('customer.products', ['products' => $this->productList()]);
+        return view('customer.products', [
+            'products' => $this->productList(),
+            'categories' => $this->names(Category::class, ['Fashion', 'Travel', 'Home', 'Beauty', 'Electronics', 'Books']),
+        ]);
+    }
+
+    public function productDetails(string $product): View
+    {
+        $products = collect($this->productList());
+        $selectedProduct = $products->firstWhere('id', $product) ?? $products->first();
+
+        abort_if($selectedProduct === null, 404);
+
+        return view('customer.product-details', [
+            'product' => $selectedProduct,
+            'relatedProducts' => $products
+                ->where('category', $selectedProduct['category'])
+                ->where('id', '!=', $selectedProduct['id'])
+                ->take(4)
+                ->values()
+                ->all(),
+        ]);
     }
 
     public function categories(): View
@@ -87,6 +103,28 @@ class CustomerController extends Controller
         $request->session()->put('cart', $cart);
 
         return redirect()->route('customer.cart')->with('status', 'Product added to cart.');
+    }
+
+    public function updateCart(Request $request, string $product): RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $cart = $request->session()->get('cart', []);
+        $cart[$product] = (int) $validated['quantity'];
+        $request->session()->put('cart', $cart);
+
+        return redirect()->route('customer.cart')->with('status', 'Cart updated.');
+    }
+
+    public function removeFromCart(Request $request, string $product): RedirectResponse
+    {
+        $cart = $request->session()->get('cart', []);
+        unset($cart[$product]);
+        $request->session()->put('cart', $cart);
+
+        return redirect()->route('customer.cart')->with('status', 'Product removed from cart.');
     }
 
     public function cart(Request $request): View
@@ -124,17 +162,25 @@ class CustomerController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['required', 'string', 'max:30'],
-            'address' => ['required', 'string', 'max:500'],
+            'shipping_address' => ['required', 'string', 'max:500'],
+            'billing_address' => ['nullable', 'string', 'max:500'],
             'payment_method' => ['required', 'string', 'max:40'],
+            'order_notes' => ['nullable', 'string', 'max:500'],
         ]);
 
         $fallbackOrder = [
             'id' => $this->nextOrderNumber(),
             'date' => now()->format('d M Y'),
             'total' => '$'.number_format($payload['total'], 0),
-            'payment_status' => 'Pending',
-            'order_status' => 'Payment Pending',
+            'payment_status' => 'pending',
+            'order_status' => 'pending_payment',
             'items' => collect($payload['items'])->pluck('name')->implode(', '),
+            'customer_name' => $validated['name'],
+            'customer_email' => $validated['email'],
+            'customer_phone' => $validated['phone'],
+            'delivery_address' => $validated['shipping_address'],
+            'billing_address' => $validated['billing_address'] ?: $validated['shipping_address'],
+            'payment_method' => $validated['payment_method'],
         ];
 
         if (! $this->tableExists('orders') || ! $this->tableExists('transactions')) {
@@ -155,10 +201,14 @@ class CustomerController extends Controller
                     'customer_name' => $validated['name'],
                     'customer_email' => $validated['email'],
                     'customer_phone' => $validated['phone'],
-                    'delivery_address' => $validated['address'],
+                    'delivery_address' => $validated['shipping_address'],
+                    'shipping_address' => $validated['shipping_address'],
+                    'billing_address' => $validated['billing_address'] ?: $validated['shipping_address'],
+                    'payment_method' => $validated['payment_method'],
+                    'notes' => $validated['order_notes'] ?? null,
                     'number' => $this->nextOrderNumber(),
-                    'status' => 'Payment Pending',
-                    'payment_status' => 'Pending',
+                    'status' => 'pending_payment',
+                    'payment_status' => 'pending',
                     'subtotal' => $payload['subtotal'],
                     'delivery_charge' => $payload['deliveryCharge'],
                     'total' => $payload['total'],
@@ -181,8 +231,18 @@ class CustomerController extends Controller
                     'gateway' => $validated['payment_method'],
                     'reference' => 'PENDING-'.$order->number,
                     'amount' => $order->total,
-                    'status' => 'Pending',
+                    'status' => 'pending',
                 ]);
+
+                if ($this->tableExists('payments')) {
+                    Payment::query()->create([
+                        'order_id' => $order->id,
+                        'payment_gateway' => $validated['payment_method'],
+                        'transaction_id' => 'PENDING-'.$order->number,
+                        'payment_status' => 'pending',
+                        'amount' => $order->total,
+                    ]);
+                }
 
                 return $order;
             });
@@ -201,7 +261,6 @@ class CustomerController extends Controller
     {
         return view('customer.dashboard', [
             'orders' => $this->orderList(),
-            'transactions' => $this->transactionList(),
         ]);
     }
 
@@ -217,14 +276,14 @@ class CustomerController extends Controller
         return view('customer.order-details', ['order' => $selectedOrder]);
     }
 
-    public function transactions(): View
-    {
-        return view('customer.transactions', ['transactions' => $this->transactionList()]);
-    }
-
     public function profile(): View
     {
         return view('customer.profile');
+    }
+
+    public function addresses(): View
+    {
+        return view('customer.addresses');
     }
 
     public function settings(): View
@@ -247,9 +306,36 @@ class CustomerController extends Controller
         return view('customer.auth', ['mode' => 'forgot']);
     }
 
+    public function about(): View
+    {
+        return view('customer.basic-page', [
+            'title' => 'About OneCart',
+            'eyebrow' => 'About',
+            'body' => 'OneCart is a single-vendor ecommerce store focused on simple product browsing, cart checkout, and support-ready orders.',
+        ]);
+    }
+
+    public function contact(): View
+    {
+        return view('customer.basic-page', [
+            'title' => 'Contact Support',
+            'eyebrow' => 'Contact',
+            'body' => 'Customers can contact support with their OneCart order number, phone number, or email address for payment and delivery help.',
+        ]);
+    }
+
+    public function faq(): View
+    {
+        return view('customer.basic-page', [
+            'title' => 'Frequently Asked Questions',
+            'eyebrow' => 'FAQ',
+            'body' => 'Orders are created before payment starts, so pending or failed payments can still be reviewed by admin support.',
+        ]);
+    }
+
     public function legal(string $page): View
     {
-        abort_unless(in_array($page, ['privacy-policy', 'terms-of-services', 'return-policy'], true), 404);
+        abort_unless(in_array($page, ['privacy-policy', 'terms-and-conditions'], true), 404);
 
         return view('customer.legal', ['page' => $page, 'legalPage' => $this->legalPage($page)]);
     }
@@ -272,9 +358,11 @@ class CustomerController extends Controller
                     'id' => (string) $product->id,
                     'price' => '$'.number_format((float) $product->price, 0),
                     'amount' => (float) $product->price,
-                    'old_price' => '$'.number_format((float) $product->price * 1.18, 0),
+                    'old_price' => $product->discount_price ? '$'.number_format((float) $product->discount_price, 0) : '$'.number_format((float) $product->price * 1.18, 0),
                     'category' => $product->category?->name ?? 'Uncategorized',
                     'brand' => $product->brand?->name ?? 'Unbranded',
+                    'description' => $product->description ?? 'A featured OneCart catalogue item.',
+                    'stock' => (int) $product->stock,
                 ])
                 ->all();
 
@@ -390,37 +478,6 @@ class CustomerController extends Controller
     }
 
     /**
-     * @return array<int, array<string, string>>
-     */
-    private function transactionList(): array
-    {
-        if (! $this->tableExists('transactions')) {
-            return $this->transactions;
-        }
-
-        try {
-            $transactions = Transaction::query()
-                ->with('order')
-                ->latest()
-                ->limit(20)
-                ->get()
-                ->map(fn (Transaction $transaction): array => [
-                    'id' => $transaction->reference ?? 'TXN-'.$transaction->id,
-                    'order_id' => $transaction->order?->number ?? 'Order removed',
-                    'method' => $transaction->gateway,
-                    'amount' => '$'.number_format((float) $transaction->amount, 0),
-                    'status' => $transaction->status,
-                    'date' => optional($transaction->created_at)->format('d M Y, h:i A') ?? 'Not available',
-                ])
-                ->all();
-
-            return $transactions ?: $this->transactions;
-        } catch (QueryException) {
-            return $this->transactions;
-        }
-    }
-
-    /**
      * @return array<string, string>
      */
     private function formatOrder(Order $order): array
@@ -439,7 +496,9 @@ class CustomerController extends Controller
             'customer_name' => $order->customer_name ?? $order->customer?->name ?? 'Customer',
             'customer_email' => $order->customer_email ?? $order->customer?->email ?? 'customer@example.com',
             'customer_phone' => $order->customer_phone ?? $order->customer?->phone ?? 'Not provided',
-            'delivery_address' => $order->delivery_address ?? 'Not provided',
+            'delivery_address' => $order->shipping_address ?? $order->delivery_address ?? 'Not provided',
+            'billing_address' => $order->billing_address ?? $order->shipping_address ?? $order->delivery_address ?? 'Not provided',
+            'payment_method' => $order->payment_method ?? 'Manual Demo Payment',
         ];
     }
 

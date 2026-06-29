@@ -14,20 +14,22 @@
         <form class="editor-panel checkout-form" method="POST" action="{{ route('customer.checkout.pay') }}">
             @csrf
             <h2>Delivery Details</h2>
-            <label>Name <input name="name" type="text" value="Vivaan Kaushal" required></label>
-            <label>Email <input name="email" type="email" value="vivaan@example.com" required></label>
-            <label>Phone <input name="phone" type="tel" value="+91 98765 43210" required></label>
-            <label>Delivery address <textarea name="address" rows="4" required>House 21, Sector 10, New Delhi</textarea></label>
+            <label>Name <input name="name" type="text" value="{{ old('name') }}" required></label>
+            <label>Email <input name="email" type="email" value="{{ old('email') }}" required></label>
+            <label>Phone <input name="phone" type="tel" value="{{ old('phone') }}" required></label>
+            <label>Shipping address <textarea name="shipping_address" rows="4" required>{{ old('shipping_address') }}</textarea></label>
+            <label>Billing address <textarea name="billing_address" rows="4">{{ old('billing_address') }}</textarea></label>
             <label>Payment method
                 <select name="payment_method" required>
-                    <option>Manual Demo Payment</option>
-                    <option>Card</option>
-                    <option>UPI</option>
-                    <option>Cash on Delivery</option>
+                    <option value="Manual Demo Payment" @selected(old('payment_method') === 'Manual Demo Payment')>Manual Demo Payment</option>
+                    <option value="Card" @selected(old('payment_method') === 'Card')>Card</option>
+                    <option value="UPI" @selected(old('payment_method') === 'UPI')>UPI</option>
+                    <option value="Cash on Delivery" @selected(old('payment_method') === 'Cash on Delivery')>Cash on Delivery</option>
                 </select>
             </label>
-            <button class="button primary" type="submit">Pay Now</button>
-            <p class="form-note">When you click Pay Now, OneCart creates the order first with Payment Pending status.</p>
+            <label>Order notes <textarea name="order_notes" rows="3">{{ old('order_notes') }}</textarea></label>
+            <button class="button primary" type="submit">Place Order</button>
+            <p class="form-note">When you place the order, OneCart saves a pending payment order before any payment step begins.</p>
         </form>
 
         <aside class="checkout-summary">

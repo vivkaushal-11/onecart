@@ -14,6 +14,10 @@ class Order extends Model
         'customer_email',
         'customer_phone',
         'delivery_address',
+        'shipping_address',
+        'billing_address',
+        'payment_method',
+        'notes',
         'number',
         'status',
         'payment_status',
@@ -41,8 +45,18 @@ class Order extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function adminNotes(): HasMany
+    {
+        return $this->hasMany(AdminNote::class);
     }
 }

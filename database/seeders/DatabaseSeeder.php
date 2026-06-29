@@ -3,10 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Brand;
+use App\Models\AdminNote;
+use App\Models\Address;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\LegalPage;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
@@ -80,8 +83,12 @@ class DatabaseSeeder extends Seeder
                 'customer_email' => 'customer@onecart.test',
                 'customer_phone' => '+91 98765 43210',
                 'delivery_address' => 'House 21, Sector 10, New Delhi',
-                'status' => 'Payment Pending',
-                'payment_status' => 'Pending',
+                'shipping_address' => 'House 21, Sector 10, New Delhi',
+                'billing_address' => 'House 21, Sector 10, New Delhi',
+                'payment_method' => 'Manual Demo Payment',
+                'notes' => 'Customer reached checkout. Admin can follow up if payment is abandoned.',
+                'status' => 'pending_payment',
+                'payment_status' => 'pending',
                 'subtotal' => '111.00',
                 'delivery_charge' => '8.00',
                 'total' => '119.00',
@@ -90,7 +97,22 @@ class DatabaseSeeder extends Seeder
 
         Transaction::query()->updateOrCreate(
             ['reference' => 'PENDING-OC-2026-0001'],
-            ['order_id' => $order->id, 'gateway' => 'Manual', 'amount' => '119.00', 'status' => 'Pending']
+            ['order_id' => $order->id, 'gateway' => 'Manual Demo Payment', 'amount' => '119.00', 'status' => 'pending']
+        );
+
+        Payment::query()->updateOrCreate(
+            ['transaction_id' => 'PENDING-OC-2026-0001'],
+            ['order_id' => $order->id, 'payment_gateway' => 'Manual Demo Payment', 'amount' => '119.00', 'payment_status' => 'pending']
+        );
+
+        Address::query()->updateOrCreate(
+            ['customer_id' => $customer->id, 'label' => 'Default'],
+            ['name' => 'Demo Customer', 'phone' => '+91 98765 43210', 'address' => 'House 21, Sector 10, New Delhi', 'is_default' => true]
+        );
+
+        AdminNote::query()->updateOrCreate(
+            ['order_id' => $order->id, 'note' => 'Payment link can be resent if the customer abandons checkout.'],
+            ['user_id' => User::query()->where('email', 'admin@onecart.test')->value('id')]
         );
 
         $order->items()->updateOrCreate(
@@ -105,8 +127,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ([
             'privacy-policy' => 'Privacy Policy',
-            'terms-of-services' => 'Terms of Services',
-            'return-policy' => 'Return Policy',
+            'terms-and-conditions' => 'Terms and Conditions',
         ] as $slug => $title) {
             LegalPage::query()->updateOrCreate(
                 ['slug' => $slug],
