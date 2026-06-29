@@ -37,12 +37,12 @@ OneCart follows a safer checkout idea:
 
 ## Local URLs
 
-When running through XAMPP with the project placed inside `htdocs/onecart`, use:
+When running through XAMPP with the project placed inside `htdocs/ecommercepage`, use:
 
 ```text
-Customer site: http://localhost/onecart/public
-Admin portal:  http://localhost/onecart/public/admin
-Dashboard:     http://localhost/onecart/public/dashboard
+Customer site: http://localhost/ecommercepage/public
+Admin portal:  http://localhost/ecommercepage/public/admin
+Dashboard:     http://localhost/ecommercepage/public/dashboard
 ```
 
 ## Customer Dashboard Pages
@@ -61,7 +61,7 @@ Dashboard:     http://localhost/onecart/public/dashboard
 1. Place the project folder here:
 
 ```text
-C:\xampp\htdocs\onecart
+C:\xampp\htdocs\ecommercepage
 ```
 
 2. Start Apache and MySQL from XAMPP Control Panel.
@@ -82,7 +82,7 @@ copy .env.example .env
 
 ```env
 APP_NAME=OneCart
-APP_URL=http://localhost/onecart/public
+APP_URL=http://localhost/ecommercepage/public
 CUSTOMER_DOMAIN=localhost
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
