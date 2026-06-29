@@ -26,10 +26,10 @@ class DatabaseSeeder extends Seeder
     {
         User::factory()->create([
             'name' => 'Store Administrator',
-            'email' => 'admin@eshopper.test',
+            'email' => 'admin@onecart.test',
         ]);
 
-        $categories = collect(['Apparel', 'Accessories', 'Home', 'Beauty', 'Electronics'])
+        $categories = collect(['Fashion', 'Travel', 'Home', 'Beauty', 'Electronics', 'Books'])
             ->mapWithKeys(fn (string $name): array => [
                 $name => Category::query()->updateOrCreate(
                     ['slug' => Str::slug($name)],
@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
                 ),
             ]);
 
-        $brands = collect(['Northline', 'Packwell', 'Luma', 'Aster', 'Urbanform'])
+        $brands = collect(['Northline', 'Packwell', 'Luma', 'Aster', 'Urbanform', 'Paperly'])
             ->mapWithKeys(fn (string $name): array => [
                 $name => Brand::query()->updateOrCreate(
                     ['slug' => Str::slug($name)],
@@ -46,9 +46,12 @@ class DatabaseSeeder extends Seeder
             ]);
 
         foreach ([
-            ['Everyday Cotton Shirt', '39.00', 'Apparel', 'Northline', 42],
-            ['Compact Travel Bag', '72.00', 'Accessories', 'Packwell', 18],
+            ['Everyday Cotton Shirt', '39.00', 'Fashion', 'Northline', 42],
+            ['Compact Travel Bag', '72.00', 'Travel', 'Packwell', 18],
             ['Wireless Desk Lamp', '58.00', 'Home', 'Luma', 25],
+            ['Bluetooth Headphones', '64.00', 'Electronics', 'Aster', 36],
+            ['Daily Care Kit', '28.00', 'Beauty', 'Urbanform', 50],
+            ['Notebook Bundle', '18.00', 'Books', 'Paperly', 80],
         ] as [$name, $price, $category, $brand, $stock]) {
             Product::query()->updateOrCreate(
                 ['slug' => Str::slug($name)],
@@ -56,7 +59,7 @@ class DatabaseSeeder extends Seeder
                     'category_id' => $categories[$category]->id,
                     'brand_id' => $brands[$brand]->id,
                     'name' => $name,
-                    'description' => 'A featured eshopper catalogue item.',
+                    'description' => 'A featured OneCart catalogue item.',
                     'price' => $price,
                     'stock' => $stock,
                     'status' => 'Active',
@@ -65,15 +68,20 @@ class DatabaseSeeder extends Seeder
         }
 
         $customer = Customer::query()->updateOrCreate(
-            ['email' => 'customer@eshopper.test'],
-            ['name' => 'Demo Customer', 'phone' => '+1 555 0100', 'status' => 'Active']
+            ['email' => 'customer@onecart.test'],
+            ['name' => 'Demo Customer', 'phone' => '+91 98765 43210', 'status' => 'Active']
         );
 
         $order = Order::query()->updateOrCreate(
-            ['number' => 'ESH-10001'],
+            ['number' => 'OC-2026-0001'],
             [
                 'customer_id' => $customer->id,
-                'status' => 'New',
+                'customer_name' => 'Demo Customer',
+                'customer_email' => 'customer@onecart.test',
+                'customer_phone' => '+91 98765 43210',
+                'delivery_address' => 'House 21, Sector 10, New Delhi',
+                'status' => 'Payment Pending',
+                'payment_status' => 'Pending',
                 'subtotal' => '111.00',
                 'delivery_charge' => '8.00',
                 'total' => '119.00',
@@ -81,8 +89,18 @@ class DatabaseSeeder extends Seeder
         );
 
         Transaction::query()->updateOrCreate(
-            ['reference' => 'MANUAL-10001'],
+            ['reference' => 'PENDING-OC-2026-0001'],
             ['order_id' => $order->id, 'gateway' => 'Manual', 'amount' => '119.00', 'status' => 'Pending']
+        );
+
+        $order->items()->updateOrCreate(
+            ['product_name' => 'Everyday Cotton Shirt'],
+            ['product_id' => Product::query()->where('slug', 'everyday-cotton-shirt')->value('id'), 'unit_price' => '39.00', 'quantity' => 1, 'line_total' => '39.00']
+        );
+
+        $order->items()->updateOrCreate(
+            ['product_name' => 'Compact Travel Bag'],
+            ['product_id' => Product::query()->where('slug', 'compact-travel-bag')->value('id'), 'unit_price' => '72.00', 'quantity' => 1, 'line_total' => '72.00']
         );
 
         foreach ([

@@ -48,7 +48,10 @@
                     <strong>{{ $product['price'] }}</strong>
                     <s>{{ $product['old_price'] ?? '' }}</s>
                 </div>
-                <button class="button primary">Add to Cart</button>
+                <form method="POST" action="{{ route('customer.cart.add', $product['id']) }}">
+                    @csrf
+                    <button class="button primary" type="submit">Add to Cart</button>
+                </form>
             </article>
         @endforeach
     </div>
@@ -66,7 +69,10 @@
                 <h3>{{ $product['name'] }}</h3>
                 <p>{{ $product['brand'] }} / {{ $product['category'] }}</p>
                 <div class="price-row"><strong>{{ $product['price'] }}</strong><span>4.6 rating</span></div>
-                <button class="button secondary">View Details</button>
+                <form method="POST" action="{{ route('customer.cart.add', $product['id']) }}">
+                    @csrf
+                    <button class="button secondary" type="submit">Add to Cart</button>
+                </form>
             </article>
         @endforeach
     </div>

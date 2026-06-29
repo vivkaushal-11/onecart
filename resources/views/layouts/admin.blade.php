@@ -4,12 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>eshopper | Admin Portal</title>
+    <meta name="app-url" content="{{ url('/') }}">
+    <title>OneCart | Admin Portal</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 <body class="admin-shell">
     <aside class="admin-sidebar">
-        <a class="brand admin-brand" href="{{ route('admin.dashboard') }}">eshopper</a>
+        <a class="brand admin-brand" href="{{ route('admin.dashboard') }}">OneCart</a>
         <nav class="admin-nav">
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
             <a href="{{ route('admin.products') }}">Products</a>

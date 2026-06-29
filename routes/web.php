@@ -10,6 +10,11 @@ Route::domain(config('eshopper.customer_domain'))->group(function () {
     Route::get('/products', [CustomerController::class, 'products']);
     Route::get('/categories', [CustomerController::class, 'categories']);
     Route::get('/brands', [CustomerController::class, 'brands']);
+    Route::post('/cart/add/{product}', [CustomerController::class, 'addToCart']);
+    Route::get('/cart', [CustomerController::class, 'cart']);
+    Route::post('/cart/clear', [CustomerController::class, 'clearCart']);
+    Route::get('/checkout', [CustomerController::class, 'checkout']);
+    Route::post('/checkout/pay-now', [CustomerController::class, 'storeOrder']);
     Route::get('/dashboard', [CustomerController::class, 'dashboard']);
     Route::get('/dashboard/orders', [CustomerController::class, 'orders']);
     Route::get('/dashboard/orders/{order}', [CustomerController::class, 'orderDetails']);
@@ -20,12 +25,18 @@ Route::domain(config('eshopper.customer_domain'))->group(function () {
     Route::get('/sign-up', [CustomerController::class, 'signup']);
     Route::get('/forgot-password', [CustomerController::class, 'forgotPassword']);
     Route::get('/legal/{page}', [CustomerController::class, 'legal']);
+    Route::match(['get', 'post'], '/ajax/{action}', [AjaxController::class, 'handle']);
 });
 
 Route::get('/', [CustomerController::class, 'home'])->name('customer.home');
 Route::get('/products', [CustomerController::class, 'products'])->name('customer.products');
 Route::get('/categories', [CustomerController::class, 'categories'])->name('customer.categories');
 Route::get('/brands', [CustomerController::class, 'brands'])->name('customer.brands');
+Route::post('/cart/add/{product}', [CustomerController::class, 'addToCart'])->name('customer.cart.add');
+Route::get('/cart', [CustomerController::class, 'cart'])->name('customer.cart');
+Route::post('/cart/clear', [CustomerController::class, 'clearCart'])->name('customer.cart.clear');
+Route::get('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
+Route::post('/checkout/pay-now', [CustomerController::class, 'storeOrder'])->name('customer.checkout.pay');
 Route::get('/dashboard', [CustomerController::class, 'dashboard'])->name('customer.dashboard');
 Route::get('/dashboard/orders', [CustomerController::class, 'orders'])->name('customer.orders');
 Route::get('/dashboard/orders/{order}', [CustomerController::class, 'orderDetails'])->name('customer.orders.show');

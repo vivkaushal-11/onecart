@@ -8,7 +8,7 @@ class ExampleTest extends TestCase
 {
     public function test_customer_pages_render(): void
     {
-        foreach (['/', '/products', '/categories', '/brands', '/login', '/sign-up', '/forgot-password', '/legal/privacy-policy'] as $uri) {
+        foreach (['/', '/products', '/categories', '/brands', '/cart', '/dashboard', '/dashboard/orders', '/dashboard/transactions', '/dashboard/profile', '/dashboard/settings', '/login', '/sign-up', '/forgot-password', '/legal/privacy-policy'] as $uri) {
             $this->get($uri)->assertOk();
         }
     }

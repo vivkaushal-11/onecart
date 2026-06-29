@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="app-url" content="{{ url('/') }}">
     <title>OneCart | Customer Portal</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
@@ -19,7 +20,7 @@
             <a href="{{ route('customer.brands') }}">Brands</a>
             <a href="{{ route('customer.dashboard') }}">Dashboard</a>
             <a href="{{ route('customer.login') }}">Login</a>
-            <a class="cart-link" href="{{ route('customer.products') }}">Cart</a>
+            <a class="cart-link" href="{{ route('customer.cart') }}">Cart</a>
         </nav>
     </header>
 

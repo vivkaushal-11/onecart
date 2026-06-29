@@ -16,10 +16,10 @@
         <div class="detail-grid">
             <article class="editor-panel">
                 <h2>Customer details</h2>
-                <p><strong>Name:</strong> Vivaan Kaushal</p>
-                <p><strong>Email:</strong> vivaan@example.com</p>
-                <p><strong>Phone:</strong> +91 98765 43210</p>
-                <p><strong>Address:</strong> House 21, Sector 10, New Delhi</p>
+                <p><strong>Name:</strong> {{ $order['customer_name'] ?? 'Vivaan Kaushal' }}</p>
+                <p><strong>Email:</strong> {{ $order['customer_email'] ?? 'vivaan@example.com' }}</p>
+                <p><strong>Phone:</strong> {{ $order['customer_phone'] ?? '+91 98765 43210' }}</p>
+                <p><strong>Address:</strong> {{ $order['delivery_address'] ?? 'House 21, Sector 10, New Delhi' }}</p>
             </article>
             <article class="editor-panel">
                 <h2>Order summary</h2>

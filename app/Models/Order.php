@@ -8,7 +8,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
-    protected $fillable = ['customer_id', 'number', 'status', 'subtotal', 'delivery_charge', 'total'];
+    protected $fillable = [
+        'customer_id',
+        'customer_name',
+        'customer_email',
+        'customer_phone',
+        'delivery_address',
+        'number',
+        'status',
+        'payment_status',
+        'subtotal',
+        'delivery_charge',
+        'total',
+    ];
 
     protected function casts(): array
     {
@@ -27,5 +39,10 @@ class Order extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
     }
 }

@@ -216,7 +216,10 @@ textarea {
 .account-sidebar,
 .support-note,
 .arrival-strip article,
-.trust-section article {
+.trust-section article,
+.checkout-summary,
+.empty-state,
+.success-panel {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -226,6 +229,10 @@ textarea {
     display: grid;
     gap: 10px;
     padding: 14px;
+}
+
+.product-card form {
+    margin: 0;
 }
 
 .product-media {
@@ -452,6 +459,92 @@ label textarea {
     max-width: 700px;
 }
 
+.cart-layout,
+.checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.checkout-summary,
+.empty-state,
+.success-panel {
+    padding: 22px;
+}
+
+.checkout-summary {
+    display: grid;
+    gap: 12px;
+    position: sticky;
+    top: 92px;
+}
+
+.checkout-summary p,
+.summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+}
+
+.summary-total {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 18px;
+}
+
+.checkout-form {
+    max-width: 720px;
+}
+
+.form-note,
+.flash-message {
+    color: var(--muted);
+}
+
+.flash-message {
+    padding: 12px 14px;
+    border: 1px solid #bfe2df;
+    border-radius: 6px;
+    background: #e8f5f4;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.empty-state {
+    max-width: 620px;
+}
+
+.success-panel {
+    display: grid;
+    gap: 18px;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.success-panel h1 {
+    margin: 0;
+}
+
+.success-panel .detail-grid article {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--soft);
+}
+
+.success-panel .detail-grid strong,
+.success-panel .detail-grid span {
+    display: block;
+}
+
+.success-panel .detail-grid span {
+    margin-top: 6px;
+    color: var(--muted);
+}
+
 .check-row {
     display: flex;
     align-items: center;
@@ -556,12 +649,15 @@ th {
 
     .admin-shell,
     .admin-grid,
-    .account-layout {
+    .account-layout,
+    .cart-layout,
+    .checkout-layout {
         grid-template-columns: 1fr;
     }
 
     .admin-sidebar,
-    .account-sidebar {
+    .account-sidebar,
+    .checkout-summary {
         position: static;
     }
 
